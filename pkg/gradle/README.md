@@ -36,9 +36,46 @@ Directories and other non-regular files named `gradlew` are skipped. Symlinks to
 regular files are accepted; ancestor traversal uses lexical paths, not resolved
 symlink paths. Execute permissions are not required for discovery.
 
-This reusable API is not wired into the CLI. It does not execute Gradle or change
-where configuration is created. Automatic package ID detection remains
-unimplemented; `lampa +init` still requires an explicit `--package-id`.
+Discovery alone does not execute Gradle or locate configuration. `lampa +init`
+uses this API for automatic ID detection; its config stays in the current directory.
+
+### Android application ID detection
+
+```go
+id, err := gradle.DetectApplicationID(ctx, cwd, ":app") // "" auto-selects a single app
+apps, err := gradle.DetectApplications(ctx, projectRoot) // []gradle.Application
+```
+
+`DetectApplicationID(context.Context, startDir, module) (string, error)` finds the
+nearest root, queries applications, then selects an exact module path in Go. Zero
+apps, multiple apps without a selection, unknown modules, and missing/blank IDs
+return clear errors. Ambiguity errors list modules. The ID is the base
+`defaultConfig.applicationId` only: no namespace fallback, variant IDs, flavors,
+or build-type suffixes.
+
+`DetectApplications(context.Context, projectDir) ([]Application, error)` queries
+all `com.android.application` modules in that root build (including a root app).
+Each result has `Module` and `ApplicationID`; missing IDs are empty strings.
+Results are sorted by module path. Included/composite builds are not searched.
+
+Execution uses an executable `gradlew`, direct argument passing (no shell), and a
+unique private temp directory containing an init script and versioned JSON result
+file. Temp files are cleaned up on return, including failure/cancellation. Console
+logs are not parsed as results; execution errors include combined logs. Module
+selection is never interpolated into the script. A uniquely named, explicitly
+root-qualified task inspects the Android DSL after project evaluation. Configure
+on demand and configuration caching are disabled to evaluate all modules. No app
+build task is requested, though project configuration itself can have side effects.
+Gradle must support `tasks.register` and `--no-configuration-cache` (Gradle 6.6+).
+
+**Trust and runtime requirements:** Gradle executes project/wrapper code. Only use
+trusted projects. Java and any environment required to configure the project are
+needed (some Android projects may require an SDK even without building). First use
+may download Gradle/plugins and take time. Context cancellation kills the wrapper;
+waiting on inherited output pipes is bounded, but independently spawned processes
+are not guaranteed to stop. Cleanup cannot be guaranteed after process termination
+such as SIGKILL. `--package-id` on `lampa +init` bypasses all discovery and Gradle
+execution; any `--module` is then ignored.
 
 ### API Reference
 

@@ -94,11 +94,25 @@ Remember that you can always use `lampa help` if you forget something.
 Create `lampa.kdl` in the current directory:
 
 ```shell
-lampa +init --package-id foo.bar
+lampa +init                         # detect the single Android application module
+lampa +init --module :app           # select among multiple application modules
+lampa +init --package-id foo.bar    # bypass Gradle entirely (Java not needed)
 ```
 
-An explicit `--package-id` is required. Automatic detection from Gradle is not
-implemented. Existing files, directories, and symlinks are never overwritten.
+Automatic detection uses the nearest `gradlew` in the current directory or its
+parents. It reads `com.android.application` modules' `defaultConfig.applicationId`
+(base ID only, without flavor/build-type suffixes). Multiple apps require an exact
+Gradle module path via `--module`; missing apps or IDs produce errors. An explicit
+`--package-id` takes precedence over `--module` and skips discovery/execution.
+
+**Only run detection on trusted projects:** it executes the wrapper and Gradle
+project code. Java is required; first use may download Gradle and plugins and take
+time. Detection evaluates all project modules, but does not request app builds.
+Included builds are not searched. See [Gradle API docs](pkg/gradle/README.md).
+
+The config is always created in the current directory, not the discovered root.
+Existing files, directories, and symlinks are rejected before Gradle runs and are
+never overwritten (including concurrent creation during detection).
 Initialization only creates the config; existing commands do not load it yet.
 See [configuration format](docs/config.md).
 

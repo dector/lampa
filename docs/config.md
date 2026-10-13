@@ -31,5 +31,7 @@ app packageId="foo.bar"
   and underlying read/parse errors are wrapped.
 - `config.FileName` is `lampa.kdl`.
 
-This is parsing support only. CLI commands do not discover or load the file yet,
-there is no parent-directory search, and `lampa +init` is not implemented yet.
+Existing CLI commands do not discover or load this file yet. `lampa +init`
+creates it in cwd, detecting the base application ID from the nearest Gradle
+project in cwd or its parents, or using an explicit `--package-id` to bypass
+Gradle. See [initialization usage](../README.md#initialize-project-configuration).

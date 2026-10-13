@@ -51,7 +51,7 @@ func TestInitInvalid(t *testing.T) {
 		args []string
 		want string
 	}{
-		{"missing", nil, "package-id"},
+		{"missing project", nil, "no Gradle project found"},
 		{"empty", []string{"--package-id="}, "non-empty string"},
 		{"blank", []string{"--package-id", " \t\n"}, "non-empty string"},
 		{"invalid UTF-8", []string{"--package-id", "foo\xff"}, "losslessly"},
@@ -99,7 +99,14 @@ func TestInitExistingPath(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			err = run("--package-id", "foo.bar")
+			if err := os.WriteFile("gradlew", []byte("#!/bin/sh\ntouch executed\nexit 1\n"), 0700); err != nil {
+				t.Fatal(err)
+			}
+			// Plain +init must fail before executing even a discoverable wrapper.
+			err = run()
+			if _, statErr := os.Stat("executed"); !errors.Is(statErr, os.ErrNotExist) {
+				t.Fatalf("wrapper executed: %v", statErr)
+			}
 			if !errors.Is(err, os.ErrExist) {
 				t.Fatalf("error = %v, want os.ErrExist", err)
 			}
