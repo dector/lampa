@@ -25,6 +25,21 @@ if err != nil {
 fmt.Println(string(output))
 ```
 
+### Project discovery
+
+`FindProjectRoot(startDir string) (string, error)` searches the supplied directory,
+then its parents, for the nearest regular `gradlew` file. The returned root is an
+absolute, cleaned path. Pass `os.Getwd()`'s result to search from the current
+working directory. Empty, missing, non-directory, or unreadable starting paths
+return errors; unexpected wrapper stat errors are preserved with context.
+Directories and other non-regular files named `gradlew` are skipped. Symlinks to
+regular files are accepted; ancestor traversal uses lexical paths, not resolved
+symlink paths. Execute permissions are not required for discovery.
+
+This reusable API is not wired into the CLI. It does not execute Gradle or change
+where configuration is created. Automatic package ID detection remains
+unimplemented; `lampa +init` still requires an explicit `--package-id`.
+
 ### API Reference
 
 #### `In(dir string) Gradle`
