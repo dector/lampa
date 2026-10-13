@@ -1,6 +1,26 @@
 package main
 
-import "testing"
+import (
+	"context"
+	"testing"
+
+	"github.com/dector/lampa/internal/config"
+)
+
+func TestCreateCliCommand_InitRouting(t *testing.T) {
+	t.Chdir(t.TempDir())
+	cmd := CreateCliCommand()
+	if err := cmd.Run(context.Background(), []string{"lampa", "+init", "--package-id", "foo.bar"}); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := config.Load(config.FileName)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.App.PackageID != "foo.bar" {
+		t.Fatalf("package ID = %q, want foo.bar", cfg.App.PackageID)
+	}
+}
 
 func TestCreateCliCommand_StatsReplacesRootCollectAndCompare(t *testing.T) {
 	cmd := CreateCliCommand()

@@ -34,6 +34,7 @@
   - [Install](#install)
   - [Runtime dependencies](#runtime-dependencies)
 - [How To Use](#how-to-use)
+  - [Initialize project configuration](#initialize-project-configuration)
   - [Generate JSON report for current version](#generate-json-report-for-current-version)
   - [Generate only HTML report for current version](#generate-only-html-report-for-current-version)
   - [Generate comparative HTML report for two releases](#generate-comparative-html-report-for-two-releases)
@@ -87,6 +88,19 @@ Remember that you can always use `lampa help` if you forget something.
 > [!NOTE]
 > Before version `0.3.3`, stats commands were available as `lampa collect` and `lampa compare`.
 > Starting with version `0.3.3`, use `lampa stats collect` and `lampa stats compare`.
+
+### Initialize project configuration
+
+Create `lampa.kdl` in the current directory:
+
+```shell
+lampa +init --package-id foo.bar
+```
+
+An explicit `--package-id` is required. Automatic detection from Gradle is not
+implemented. Existing files, directories, and symlinks are never overwritten.
+Initialization only creates the config; existing commands do not load it yet.
+See [configuration format](docs/config.md).
 
 ### Generate JSON report for current version
 
